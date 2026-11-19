@@ -1,4 +1,6 @@
+
 package com.example.healthmate.ui.dashboard
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +15,259 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-private val Teal=colour(0xFF008C8C)
-private val lightbackground=colour(0xFFF5F7F7)
+// Dashboard colours
+private val teal = Color(0xFF008C8C)
+private val lightBackground = Color(0xFFF5F7F7)
+private val cardBackground = Color(0xFFE3E5F0)
 
+// Main dashboard screen
+@Composable
+fun DashboardScreen(
+    onAddRecordClick: () -> Unit,
+    onViewRecordsClick: () -> Unit
+) {
+
+    // Get todays date
+    val today = LocalDate.now()
+
+    val formattedDate = today.format(
+        DateTimeFormatter.ofPattern("dd MMMM yyyy")
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(lightBackground)
+            .padding(20.dp),
+
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        // app title
+        Text(
+            text = "HealthMate",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = teal
+        )
+
+        // Greeting
+        Text(
+            text = "Welcome back!",
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold,
+            color = teal
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Welcome message
+        Text(
+            text = "Welcome to HealthMate",
+            fontSize = 16.sp,
+            color = Color.Gray
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Today's date card
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp),
+
+            shape = RoundedCornerShape(18.dp),
+
+            colors = CardDefaults.cardColors(
+                containerColor = cardBackground
+            ),
+
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 4.dp
+            )
+        ) {
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+
+                Text(
+                    text = "Today's Date",
+                    fontSize = 14.sp,
+                    color = Color.Gray
+                )
+
+                Spacer(modifier = Modifier.height(5.dp))
+
+                Text(
+                    text = formattedDate,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = teal
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // main daily health summary cards
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+
+            // Steps card
+            Card(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(110.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = cardBackground
+                )
+            ) {
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+
+                    Text(
+                        text = "Steps",
+                        fontSize = 14.sp,
+                        color = Color.DarkGray
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "0",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = teal
+                    )
+                }
+            }
+
+            // calories card
+            Card(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(110.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = cardBackground
+                )
+            ) {
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+
+                    Text(
+                        text = "Calories",
+                        fontSize = 14.sp,
+                        color = Color.DarkGray
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "0",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = teal
+                    )
+                }
+            }
+
+            // water card
+            Card(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(110.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = cardBackground
+                )
+            ) {
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+
+                    Text(
+                        text = "Water",
+                        fontSize = 14.sp,
+                        color = Color.DarkGray
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "0",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = teal
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Add Record screen button
+        Button(
+            onClick = onAddRecordClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(55.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = teal
+            )
+        ) {
+
+            Text(
+                text = "+ Add Health Record",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // button for Health Records screen
+        OutlinedButton(
+            onClick = onViewRecordsClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(55.dp),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+
+            Text(
+                text = "View Health Records",
+                fontSize = 16.sp,
+                color = teal
+            )
+        }
+    }
+}
