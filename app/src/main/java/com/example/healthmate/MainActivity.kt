@@ -7,18 +7,23 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
+import androidx.lifecycle.ViewModelProvider
 import com.example.healthmate.ui.addrecord.AddRecordScreen
 import com.example.healthmate.ui.dashboard.DashboardScreen
 import com.example.healthmate.ui.records.HealthRecordsScreen
 import com.example.healthmate.ui.theme.HealthMateTheme
+import com.example.healthmate.viewmodel.HealthViewModel
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // fullscrnen
+        // enable edge-to-edge display
         enableEdgeToEdge()
+
+        // create the viewmodel for the application
+        val healthViewModel = ViewModelProvider(this)[HealthViewModel::class.java]
 
         setContent {
             HealthMateTheme {
@@ -28,7 +33,7 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf("dashboard")
                 }
 
-                // go back to the dashboard when buttons pressed
+                // go back to the dashboard when the back button is pressed
                 BackHandler(
                     enabled = currentScreen != "dashboard"
                 ) {
@@ -55,7 +60,8 @@ class MainActivity : ComponentActivity() {
                         AddRecordScreen(
                             onBackClick = {
                                 currentScreen = "dashboard"
-                            }
+                            },
+                            viewModel = healthViewModel
                         )
                     }
 

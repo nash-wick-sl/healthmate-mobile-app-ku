@@ -15,12 +15,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.healthmate.data.HealthRecordEntity
+import com.example.healthmate.viewmodel.HealthViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 @Composable
 fun AddRecordScreen(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    viewModel: HealthViewModel
 ) {
     val teal = Color(0xFF008C8C)
     val lightBackground = Color(0xFFF5F7F7)
@@ -35,12 +39,12 @@ fun AddRecordScreen(
         )
     }
 
-    // values entered by the user kept tracked
+    // values entered by the user
     var steps by remember { mutableStateOf("") }
     var calories by remember { mutableStateOf("") }
     var water by remember { mutableStateOf("") }
 
-    // messages button message
+    // messages shown after clicking the save button
     var errorMessage by remember { mutableStateOf("") }
     var successMessage by remember { mutableStateOf("") }
 
@@ -176,9 +180,10 @@ fun AddRecordScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // checks the values before saving
+                // validate and save the health record
                 Button(
                     onClick = {
+
                         if (
                             date.isBlank() ||
                             steps.isBlank() ||
@@ -187,6 +192,7 @@ fun AddRecordScreen(
                         ) {
                             errorMessage = "Please fill in all fields."
                             successMessage = ""
+
                         } else if (
                             (steps.toIntOrNull() ?: -1) < 0 ||
                             (calories.toIntOrNull() ?: -1) < 0 ||
@@ -194,14 +200,42 @@ fun AddRecordScreen(
                         ) {
                             errorMessage = "Please enter valid positive numbers."
                             successMessage = ""
-                        } else {
-                            errorMessage = ""
-                            successMessage = "Record saved successfully!"
 
-                            // clear the number fields after saving
-                            steps = ""
-                            calories = ""
-                            water = ""
+                        } else {
+
+                            try {
+                                // convert the date into database format
+                                val displayFormatter =
+                                    DateTimeFormatter.ofPattern("dd MMMM yyyy")
+
+                                val recordDate = LocalDate.parse(
+                                    date.trim(),
+                                    displayFormatter
+                                ).toString()
+
+                                // create a new health record
+                                val newRecord = HealthRecordEntity(
+                                    date = recordDate,
+                                    steps = steps.toInt(),
+                                    calories = calories.toInt(),
+                                    water = water.toInt()
+                                )
+
+                                // save the record through the viewmodel
+                                viewModel.insertRecord(newRecord)
+
+                                errorMessage = ""
+                                successMessage = "Record saved successfully!"
+
+                                // clear the number fields after saving
+                                steps = ""
+                                calories = ""
+                                water = ""
+
+                            } catch (e: DateTimeParseException) {
+                                errorMessage = "Please enter a valid date (e.g. 26 November 2026)."
+                                successMessage = ""
+                            }
                         }
                     },
                     modifier = Modifier
