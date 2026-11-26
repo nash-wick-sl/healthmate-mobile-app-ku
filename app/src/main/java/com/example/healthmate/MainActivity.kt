@@ -23,7 +23,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         // create the viewmodel for the application
-        val healthViewModel = ViewModelProvider(this)[HealthViewModel::class.java]
+        val healthViewModel =
+            ViewModelProvider(this)[HealthViewModel::class.java]
 
         setContent {
             HealthMateTheme {
@@ -51,7 +52,8 @@ class MainActivity : ComponentActivity() {
                             },
                             onViewRecordsClick = {
                                 currentScreen = "records"
-                            }
+                            },
+                            viewModel = healthViewModel
                         )
                     }
 
@@ -70,7 +72,8 @@ class MainActivity : ComponentActivity() {
                         HealthRecordsScreen(
                             onBackClick = {
                                 currentScreen = "dashboard"
-                            }
+                            },
+                            viewModel = healthViewModel
                         )
                     }
                 }

@@ -8,36 +8,31 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-
-data class HealthRecord(
-    val id: Int,
-    val date: String,
-    val steps: Int,
-    val calories: Int,
-    val water: Int
-)
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.healthmate.data.HealthRecordEntity
+import com.example.healthmate.viewmodel.HealthViewModel
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun HealthRecordsScreen(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    viewModel: HealthViewModel
 ) {
 
-    // sample health records to display
-    val records = remember {
-        mutableStateListOf(
-            HealthRecord(1, "8 November 2026", 100, 100, 100),
-            HealthRecord(2, "8 November 2026", 100, 100, 100),
-            HealthRecord(3, "8 November 2026", 100, 100, 100),
-            HealthRecord(4, "8 November 2026", 100, 100, 100),
-            HealthRecord(5, "8 November 2026", 100, 100, 100)
-        )
-    }
+    // get all records from the database
+    val records by viewModel.allRecords.collectAsStateWithLifecycle(
+        initialValue = emptyList()
+    )
 
     // keep track of the search and dialog values
     var searchText by remember { mutableStateOf("") }
 
     var selectedRecord by remember {
-        mutableStateOf<HealthRecord?>(null)
+        mutableStateOf<HealthRecordEntity?>(null)
     }
 
     var showDeleteDialog by remember {
@@ -51,10 +46,19 @@ fun HealthRecordsScreen(
     var editSteps by remember { mutableStateOf("") }
     var editCalories by remember { mutableStateOf("") }
     var editWater by remember { mutableStateOf("") }
+    var editError by remember { mutableStateOf("") }
+
+    // convert the database date into a readable date
+    val displayFormatter = DateTimeFormatter.ofPattern("dd MMMM yyyy")
 
     // filter records using the date entered in the search field
-    val filteredRecords = records.filter {
-        it.date.contains(searchText, ignoreCase = true)
+    val filteredRecords = records.filter { record ->
+        try {
+            LocalDate.parse(record.date).format(displayFormatter)
+                .contains(searchText, ignoreCase = true)
+        } catch (e: Exception) {
+            record.date.contains(searchText, ignoreCase = true)
+        }
     }
 
     Column(
@@ -91,13 +95,13 @@ fun HealthRecordsScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // display the records in a scrollable list
+        // display records from the database
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
-            items(filteredRecords) { record ->
+            items(filteredRecords, key = { it.id }) { record ->
 
                 // show the details of each record
                 Card(
@@ -107,8 +111,15 @@ fun HealthRecordsScreen(
                         modifier = Modifier.padding(16.dp)
                     ) {
 
+                        val formattedDate = try {
+                            LocalDate.parse(record.date)
+                                .format(displayFormatter)
+                        } catch (e: Exception) {
+                            record.date
+                        }
+
                         Text(
-                            text = record.date,
+                            text = formattedDate,
                             style = MaterialTheme.typography.titleMedium
                         )
 
@@ -131,6 +142,7 @@ fun HealthRecordsScreen(
                                     editSteps = record.steps.toString()
                                     editCalories = record.calories.toString()
                                     editWater = record.water.toString()
+                                    editError = ""
                                     showEditDialog = true
                                 }
                             ) {
@@ -150,7 +162,6 @@ fun HealthRecordsScreen(
                 }
             }
 
-            // show a message if there are no matching records
             if (filteredRecords.isEmpty()) {
                 item {
                     Text("No health records found.")
@@ -186,10 +197,14 @@ fun HealthRecordsScreen(
                         value = editSteps,
                         onValueChange = {
                             editSteps = it
+                            editError = ""
                         },
                         label = {
                             Text("Steps")
                         },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
                         singleLine = true
                     )
 
@@ -197,10 +212,14 @@ fun HealthRecordsScreen(
                         value = editCalories,
                         onValueChange = {
                             editCalories = it
+                            editError = ""
                         },
                         label = {
                             Text("Calories")
                         },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
                         singleLine = true
                     )
 
@@ -208,19 +227,29 @@ fun HealthRecordsScreen(
                         value = editWater,
                         onValueChange = {
                             editWater = it
+                            editError = ""
                         },
                         label = {
                             Text("Water (ml)")
                         },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number
+                        ),
                         singleLine = true
                     )
+
+                    if (editError.isNotEmpty()) {
+                        Text(
+                            text = editError,
+                            color = Color.Red
+                        )
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
 
-                        // check that all entered values are valid numbers
                         val steps = editSteps.toIntOrNull()
                         val calories = editCalories.toIntOrNull()
                         val water = editWater.toIntOrNull()
@@ -234,20 +263,19 @@ fun HealthRecordsScreen(
                             water >= 0
                         ) {
 
-                            // update the selected record
-                            val index = records.indexOfFirst {
-                                it.id == selectedRecord!!.id
-                            }
+                            // update the selected database record
+                            val updatedRecord = selectedRecord!!.copy(
+                                steps = steps,
+                                calories = calories,
+                                water = water
+                            )
 
-                            if (index != -1) {
-                                records[index] = selectedRecord!!.copy(
-                                    steps = steps,
-                                    calories = calories,
-                                    water = water
-                                )
-                            }
+                            viewModel.updateRecord(updatedRecord)
 
                             showEditDialog = false
+
+                        } else {
+                            editError = "Please enter valid positive numbers."
                         }
                     }
                 ) {
@@ -283,12 +311,11 @@ fun HealthRecordsScreen(
                 TextButton(
                     onClick = {
 
-                        // remove the selected record from the list
-                        records.removeAll {
-                            it.id == selectedRecord!!.id
-                        }
+                        // delete the selected database record
+                        viewModel.deleteRecord(selectedRecord!!)
 
                         showDeleteDialog = false
+                        selectedRecord = null
                     }
                 ) {
                     Text("Delete")
